@@ -99,39 +99,35 @@ public class Vectors {
 		System.out.println("---------------------------------");
 	}
 
-	/*
-	 * private void plyMov() {
-	 * 
-	 * while (true) {
-	 * 
-	 * System.out.
-	 * print("Player(X) Turn, input a row (first) and column (second), make sure to include a space"
-	 * ); try { int row = input.nextInt(); int col = input.nextInt();
-	 * input.nextLine();
-	 * 
-	 * if (row < 0 || row > 7 || col < 0 || col > 7) {
-	 * 
-	 * System.out.println("Coordinates out of bounds."); continue; }
-	 * 
-	 * if (brd[row][col] != ' ') {
-	 * 
-	 * System.out.println("That space is already occupied."); continue; }
-	 * 
-	 * brd[row][col] = 'X'; break; } catch (Exception e) {
-	 * System.out.println("Please enter two numbers."); input.nextLine(); } } }
-	 */
 	private void plyMov() {
-		int row;
-		int col;
 
-		do {
+		while (true) {
 
-			row = rand.nextInt(8);
-			col = rand.nextInt(8);
+			System.out.print("Player(X) Turn, input a row (first) and column (second), make sure to include a space");
+			try {
+				int row = input.nextInt();
+				int col = input.nextInt();
+				input.nextLine();
 
-		} while (brd[row][col] != ' ');
+				if (row < 0 || row > 7 || col < 0 || col > 7) {
 
-		brd[row][col] = 'X';
+					System.out.println("Coordinates out of bounds.");
+					continue;
+				}
+
+				if (brd[row][col] != ' ') {
+
+					System.out.println("That space is already occupied.");
+					continue;
+				}
+
+				brd[row][col] = 'X';
+				break;
+			} catch (Exception e) {
+				System.out.println("Please enter two numbers.");
+				input.nextLine();
+			}
+		}
 	}
 
 	private void compMov() {
@@ -150,8 +146,8 @@ public class Vectors {
 	}
 
 	private void scrBrd() {
-		plyScr = 0;
-		compScr = 0;
+		plyLastRnd = 0;
+		compLastRnd = 0;
 
 		scrVert();
 		scrHori();
@@ -162,11 +158,15 @@ public class Vectors {
 	private void scrDiag() {
 		for (int c = 0; c < 8; c++) {
 			scrOneDiag(0, c);
-		}
-
-		for (int r = 1; r < 8; r++) {
+		}for (int r = 1; r < 8; r++) {
 			scrOneDiag(r, 0);
 		}
+		
+		for (int c = 0; c < 8; c++) {
+	        scrOneDiag2(0, c);
+	    }for (int r = 1; r < 8; r++) {
+	        scrOneDiag2(r, 7);
+	    }	
 
 	}
 
@@ -179,24 +179,39 @@ public class Vectors {
 		int c = startCol + 1;
 
 		while (r < 8 && c < 8) {
-
 			if (brd[r][c] == curr && curr != ' ') {
-
 				leg++;
-
 			} else {
-
 				addScr(curr, leg);
 
 				curr = brd[r][c];
 				leg = 1;
 			}
-
 			r++;
 			c++;
 		}
-
 		addScr(curr, leg);
+	}
+	
+	private void scrOneDiag2(int startRow, int startCol) {
+
+	    char curr = brd[startRow][startCol];
+	    int leg = 1;
+	    int r = startRow + 1;
+	    int c = startCol - 1;
+	    while (r < 8 && c >= 0) {
+	        if (brd[r][c] == curr && curr != ' ') {
+	            leg++;
+	        } else {
+	            addScr(curr, leg);
+
+	            curr = brd[r][c];
+	            leg = 1;
+	        }
+	        r++;
+	        c--;
+	    }
+	    addScr(curr, leg);
 	}
 
 	private void scrVert() {
@@ -256,10 +271,10 @@ public class Vectors {
 
 		int finScr = plyScr - compScr;
 		dpyBrd();
-		if(finScr > highScr) {
+		if (finScr > highScr) {
 			System.out.println("New Highscore detected");
 			System.out.println("Congrats, " + plyName + "!");
-			saveHigh(plyName,finScr);
+			saveHigh(plyName, finScr);
 		}
 		System.out.println("\nGame Over!");
 		System.out.println("Player Score: " + plyScr);
@@ -298,18 +313,16 @@ public class Vectors {
 			highScr = 0;
 		}
 	}
-	
+
 	private void saveHigh(String name, int score) {
-	    try {
-	        PrintWriter out = new PrintWriter("highscore.txt");
-	        out.println(name);
-	        out.println(score);
-	        out.close();
-	    } catch (Exception e) {
-	        System.out.println("Error saving high score.");
-	    }
+		try {
+			PrintWriter out = new PrintWriter("highscore.txt");
+			out.println(name);
+			out.println(score);
+			out.close();
+		} catch (Exception e) {
+			System.out.println("Error saving high score.");
+		}
 	}
-	
-	
 
 }
